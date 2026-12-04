@@ -75,4 +75,4 @@ La disponibilidad de la agenda es **simulada**: las reservas de ejemplo se calcu
 
 **Julieta Ailen Cuenca**
 Desarrolladora web · Estudiante de la Tecnicatura en Redes y Ciberseguridad (Instituto Superior Manuel Belgrano)
-[LinkedIn](https://www.linkedin.com/in/TU-USUARIO) · [GitHub](https://github.com/TU-USUARIO)
+[LinkedIn](https://www.linkedin.com/in/julieta-cuenca/) · [GitHub](https://github.com/Julicuenca)
