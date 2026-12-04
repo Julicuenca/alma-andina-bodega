@@ -1,0 +1,521 @@
+/* =========================================================
+   ALMA ANDINA · ESTILOS
+   1. Variables          7. Vinos
+   2. Base               8. Experiencias
+   3. Botones            9. Quiz
+   4. Header y menú      10. Contacto y footer
+   5. Portada            11. Pop-ups (edad y reserva)
+   6. Nosotros           12. Animaciones · 13. Responsive
+   ========================================================= */
+
+/* ---------- 1. VARIABLES Se declara la identidad visual de la marca ---------- */
+:root {
+  --vino: #7A0818;
+  --bordo: #5C1A2B;
+  --rosa: #E8A7AF;
+  --rosa-claro: #F4D9DC;
+  --crema: #FBEBD9;
+  --oliva: #373C26;
+  --texto: #4A1A24;
+
+  --serif: "Cormorant Garamond", Georgia, serif;
+  --sans: "Jost", "Segoe UI", sans-serif;
+}
+
+/* ---------- 2. BASE ---------- */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+
+body {
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--texto);
+  background: var(--crema);
+}
+
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; }
+
+h1, h2, h3 { font-family: var(--serif); font-weight: 700; line-height: 1.05; color: var(--vino); }
+h2 { font-size: clamp(2.3rem, 5vw, 3.6rem); margin-bottom: 1.5rem; }
+h3 { font-size: 1.6rem; }
+/* La itálica en los títulos: detalle de "etiqueta de vino" */
+h1 em, h2 em { font-weight: 600; color: var(--bordo); }
+
+.contenedor { width: 90%; max-width: 1150px; margin: 0 auto; }
+
+/* Texto chico en mayúsculas con letras separadas */
+.etiqueta {
+  font-size: .78rem;
+  font-weight: 500;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: #A0505F;
+  margin-bottom: .8rem;
+}
+
+.seccion { padding: 6rem 0; background: var(--crema); position: relative; }
+.seccion--rosa { background: var(--rosa-claro); }
+.seccion--vino { background: var(--vino); color: var(--crema); }
+.seccion--vino h2, .seccion--vino h2 em, .seccion--vino .etiqueta { color: var(--crema); }
+
+/* Ondas entre secciones: en vez de un corte recto, cada sección (y el footer)
+   tiene arriba una "ola" de su mismo color que se monta sobre la anterior.
+   - background: inherit → la ola toma el color de su sección.
+   - mask → recorta ese color con la forma de la ola (un SVG escrito en la URL). */
+.seccion::before, .footer::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0;
+  top: -31px; height: 32px;          /* sube 31px: se superpone 1px para que no quede una rayita */
+  background: inherit;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V22C150 2 300 2 450 22S750 42 900 22S1100 2 1200 16V40Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V22C150 2 300 2 450 22S750 42 900 22S1100 2 1200 16V40Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+/* Foco visible: al navegar con la tecla Tab se ve un contorno en el elemento activo.
+   :focus-visible solo aparece con teclado, no al hacer clic con el mouse. */
+:focus-visible { outline: 2px solid var(--vino); outline-offset: 3px; }
+.seccion--vino :focus-visible { outline-color: var(--crema); }   /* sobre fondo vino, contorno crema */
+
+.dos-columnas { display: grid; grid-template-columns: 1.2fr 1fr; gap: 4rem; align-items: center; }
+.dos-columnas p { margin-bottom: 1rem; }
+
+/* ---------- 3. BOTONES ---------- */
+.botones { display: flex; flex-wrap: wrap; gap: 1rem; }
+
+.btn {
+  display: inline-block;
+  padding: .95rem 1.8rem;
+  border: 1.5px solid var(--vino);
+  border-radius: 40px;
+  background: var(--vino);
+  color: var(--crema);
+  font-size: .8rem;
+  font-weight: 500;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  transition: background .3s, color .3s, transform .2s;
+}
+.btn:hover { background: var(--bordo); transform: translateY(-2px); }
+.btn--borde { background: transparent; color: var(--vino); }
+.btn--borde:hover { background: var(--vino); color: var(--crema); }
+.btn--crema { background: var(--crema); color: var(--vino); border-color: var(--crema); }
+.btn--crema:hover { background: transparent; color: var(--crema); }
+.btn--chico { padding: .6rem 1.3rem; }
+.btn--ancho { width: 100%; }
+.btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+
+/* Botón "Reservar" fijo abajo: oculto en desktop, se muestra en celular (ver 13. Responsive) */
+.reservar-fijo { display: none; }
+
+/* ---------- 4. HEADER Y MENÚ ---------- */
+.header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 20;
+  background: rgba(251, 235, 217, .92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(122, 8, 24, .12);
+}
+.header__fila { display: flex; justify-content: space-between; align-items: center; height: 72px; }
+
+.logo { display: flex; align-items: center; gap: .5rem; font-family: var(--serif); font-size: 1.6rem; font-weight: 700; color: var(--vino); }
+.logo svg { width: 22px; height: 30px; color: var(--vino); --liquido: transparent; }
+
+.nav { display: flex; align-items: center; gap: 1.8rem; }
+.nav a { font-size: .8rem; letter-spacing: .16em; text-transform: uppercase; position: relative; }
+/* línea que crece debajo del link al pasar el mouse */
+.nav a::after {
+  content: ""; position: absolute; left: 0; bottom: -4px;
+  width: 100%; height: 1.5px; background: var(--vino);
+  transform: scaleX(0); transform-origin: left; transition: transform .3s;
+}
+.nav a:hover::after { transform: scaleX(1); }
+
+/* botón hamburguesa (3 rayitas): oculto en desktop */
+.menu-btn { display: none; background: none; border: 0; width: 32px; }
+.menu-btn span { display: block; height: 2px; background: var(--vino); margin: 6px 0; transition: transform .3s, opacity .3s; }
+
+/* ---------- 5. PORTADA ---------- */
+.portada { min-height: 100vh; display: flex; align-items: center; padding: 100px 0 40px; overflow: hidden; }
+.portada__grilla { display: grid; grid-template-columns: 1fr 1.1fr; gap: 2rem; align-items: center; }
+.portada h1 { font-size: clamp(4rem, 10vw, 7.5rem); line-height: .9; margin-bottom: 1.5rem; }
+.portada h1 em { display: block; }
+.portada__bajada { font-size: 1.15rem; max-width: 430px; margin-bottom: 2rem; }
+
+.escena { width: 100%; height: auto; overflow: visible; }
+.portada__dibujo { display: flex; flex-direction: column; align-items: center; }
+
+
+/* Colores de cada pieza del dibujo */
+.mancha { fill: var(--rosa-claro); }
+.chorro { fill: none; stroke: var(--vino); stroke-width: 14; stroke-linecap: round; }
+.botella__vidrio { fill: #FFF6EC; }
+.botella__vino { fill: var(--vino); }
+.botella__borde { fill: none; stroke: var(--bordo); stroke-width: 5; }
+.botella__etiqueta { fill: var(--crema); stroke: var(--bordo); stroke-width: 2; }
+.botella__texto { font-family: var(--serif); font-weight: 700; font-size: 34px; fill: var(--vino); }
+.botella__cepa { font-family: var(--sans); font-size: 12px; letter-spacing: 4px; fill: var(--vino); }
+.copa__ola { fill: var(--vino); }
+.copa__borde { fill: none; stroke: var(--bordo); stroke-width: 5; stroke-linecap: round; }
+
+/* ---------- 6. NOSOTROS ---------- */
+.ubicacion { font-weight: 500; color: var(--vino); }
+.datos { list-style: none; display: grid; gap: 1.2rem; }
+.datos li {
+  display: flex; align-items: baseline; gap: 1rem;
+  background: var(--crema); padding: 1.4rem 1.8rem; border-radius: 16px;
+}
+.datos b { font-family: var(--serif); font-size: 3rem; color: var(--vino); line-height: 1; min-width: 4.5ch; }
+.datos span { letter-spacing: .1em; text-transform: uppercase; font-size: .8rem; }
+
+/* ---------- 7. VINOS ---------- */
+.vinos { display: grid; grid-template-columns: auto 1fr; gap: 3rem; }
+
+/* La palabra VINOS en vertical, gigante y transparente */
+.vinos__vertical {
+  writing-mode: vertical-rl;        /* escribe el texto de arriba hacia abajo */
+  transform: rotate(180deg);        /* lo damos vuelta para leerlo de abajo hacia arriba */
+  font-family: var(--serif);
+  font-size: clamp(5rem, 12vw, 10rem);
+  font-weight: 700;
+  letter-spacing: .15em;
+  color: var(--rosa);
+  line-height: 1;
+}
+
+.filtros { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 2rem; }
+.filtro {
+  padding: .5rem 1.2rem; border-radius: 30px;
+  border: 1.5px solid var(--rosa); background: transparent; color: var(--texto);
+  font-size: .8rem; letter-spacing: .12em; text-transform: uppercase;
+  transition: background .3s, color .3s;
+}
+.filtro:hover { border-color: var(--vino); }
+.filtro.activo { background: var(--vino); border-color: var(--vino); color: var(--crema); }
+
+.carta { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 2.5rem; }
+.vino {
+  display: flex; gap: 1.2rem; align-items: flex-start;
+  padding: 1.2rem .8rem; border-bottom: 1px dashed var(--rosa);
+  border-radius: 12px; transition: background .3s;
+}
+.vino:hover { background: var(--rosa-claro); }   /* la tarjeta se resalta al pasar el mouse */
+.vino svg { width: 46px; height: 58px; flex: none; color: var(--bordo); transition: transform .4s; }
+.vino:hover svg { transform: rotate(-12deg); }
+.vino h3 { font-size: 1.5rem; display: flex; justify-content: space-between; gap: 1rem; }
+.vino h3 span { font-family: var(--sans); font-size: 1rem; font-weight: 500; white-space: nowrap; }
+.vino__cepa { font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: #A0505F; margin: .2rem 0 .4rem; }
+.vino p:last-child { font-size: .95rem; }
+.vino.oculto { display: none; }   /* la agrega el filtro de JS */
+
+/* ---------- 8. EXPERIENCIAS ---------- */
+.experiencias { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+.experiencia {
+  display: flex; flex-direction: column; gap: .8rem;
+  padding: 2rem; border-radius: 20px;
+  border: 1.5px solid rgba(251, 235, 217, .35);
+  transition: transform .3s, background .3s;
+}
+.experiencia:hover { transform: translateY(-6px); background: rgba(251, 235, 217, .06); }
+.experiencia h3 { color: var(--crema); font-size: 2rem; }
+.experiencia--destacada { background: var(--bordo); border-color: var(--rosa); }
+.experiencia__duracion { font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; color: var(--rosa); }
+.experiencia__precio { font-family: var(--serif); font-size: 2.2rem; font-weight: 700; margin-top: auto; }
+.experiencia__precio small { font-family: var(--sans); font-size: .8rem; font-weight: 400; }
+.experiencia .btn { align-self: flex-start; }
+
+/* ---------- 9. QUIZ ---------- */
+.quiz-contenedor { max-width: 760px; text-align: center; }
+.quiz { background: var(--crema); border-radius: 24px; padding: 2.5rem; box-shadow: 0 20px 50px -30px rgba(92, 26, 43, .5); }
+.quiz__progreso { font-size: .8rem; letter-spacing: .16em; text-transform: uppercase; color: #A0505F; }
+.quiz__pregunta { font-size: 2rem; margin: .8rem 0 1.8rem; }
+.quiz__opciones { display: grid; gap: .8rem; }
+.quiz__opcion {
+  padding: 1rem 1.4rem; border-radius: 14px;
+  border: 1.5px solid var(--rosa); background: #fff; color: var(--texto);
+  font-size: 1.05rem; text-align: left;
+  transition: border-color .2s, background .2s, transform .2s;
+}
+.quiz__opcion:hover { border-color: var(--vino); background: var(--rosa-claro); transform: translateX(6px); }
+.quiz__copa { width: 90px; height: 112px; color: var(--bordo); margin: 0 auto 1rem; display: block; }
+.quiz--resultado h3 { font-size: 2.6rem; margin-bottom: .8rem; }
+.quiz--resultado p { margin-bottom: 1.5rem; }
+.quiz--resultado:not([hidden]) { animation: aparecer-pop .5s ease; }
+
+/* ---------- 10. CONTACTO Y FOOTER ---------- */
+.info { list-style: none; display: grid; gap: 1.2rem; }
+.info b { display: block; font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; color: #A0505F; }
+
+.tarjeta { background: #fff; border-radius: 20px; padding: 2.2rem; box-shadow: 0 20px 50px -30px rgba(92, 26, 43, .4); }
+
+.formulario, #formReserva { display: flex; flex-direction: column; }
+label, .label { font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: #A0505F; margin: .9rem 0 .4rem; }
+
+input, select, textarea {
+  width: 100%; padding: .85rem 1rem;
+  font: inherit; font-size: 16px;     /* 16px evita el zoom automático en celulares */
+  color: var(--texto); background: var(--crema);
+  border: 1.5px solid transparent; border-radius: 10px;
+  transition: border-color .2s;
+}
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--vino); }
+input.invalido, textarea.invalido { border-color: #C0392B; }
+input.valido, textarea.valido { border-color: #6B8E4E; }
+
+.error { color: #C0392B; font-size: .8rem; min-height: 1.1em; }
+.exito { color: #4F6B37; font-weight: 500; margin-top: 1rem; text-align: center; }
+.exito.fallo { color: #C0392B; }   /* si el envío falla, el mensaje va en rojo */
+.formulario .btn { margin-top: 1rem; }
+
+.check { display: flex; gap: .7rem; align-items: center; text-transform: none; letter-spacing: 0; font-size: .95rem; color: var(--texto); cursor: pointer; }
+.check input { width: 20px; height: 20px; accent-color: var(--vino); flex: none; }
+
+.footer { background: var(--bordo); color: var(--crema); text-align: center; padding: 3rem 0; position: relative; }
+.footer p { margin-bottom: .5rem; }
+.logo--footer { justify-content: center; color: var(--crema); font-size: 2rem; }
+.logo--footer svg { color: var(--crema); }
+.footer__chico { font-size: .8rem; opacity: .7; }
+
+/* ---------- 11. POP-UPS ---------- */
+/* <dialog> nativo: el navegador lo centra y oscurece el fondo con ::backdrop */
+.modal {
+  margin: auto;
+  width: min(92vw, 560px);
+  max-height: 92vh;
+  padding: 2.5rem;
+  border: 0;
+  border-radius: 24px;
+  background: var(--crema);
+  color: var(--texto);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .35);
+}
+.modal::backdrop { background: rgba(60, 10, 20, .7); backdrop-filter: blur(4px); }
+.modal[open] { animation: aparecer-pop .4s ease; }
+.modal h2 { font-size: 2.4rem; margin-bottom: 1rem; }
+
+.modal--edad { text-align: center; }
+.modal--edad .botones { justify-content: center; margin-top: 1.5rem; }
+.modal__icono { width: 60px; height: 76px; color: var(--vino); --liquido: var(--vino); margin: 0 auto 1rem; display: block; }
+
+.modal--reserva { width: min(94vw, 620px); }
+.modal input, .modal select { background: #fff; }
+.modal__cerrar {
+  position: absolute; top: 1rem; right: 1rem;
+  width: 40px; height: 40px; border-radius: 50%;
+  border: 1.5px solid var(--rosa); background: transparent; color: var(--vino);
+}
+.modal__cerrar:hover { background: var(--rosa-claro); }
+
+/* Barra de progreso de la reserva: 3 segmentos rosa claro.
+   JS pone data-paso="1", "2" o "3" en el pop-up, y acá pintamos de vino
+   los segmentos de los pasos ya alcanzados. */
+.progreso { display: flex; gap: .4rem; margin-bottom: 1.2rem; }
+.progreso span { flex: 1; height: 5px; border-radius: 5px; background: var(--rosa-claro); transition: background .4s; }
+.progreso span:nth-child(1),
+.modal[data-paso="2"] .progreso span:nth-child(2),
+.modal[data-paso="3"] .progreso span:nth-child(2),
+.modal[data-paso="3"] .progreso span:nth-child(3) { background: var(--vino); }
+
+.fila-campos { display: grid; grid-template-columns: 1.6fr 1fr; gap: 1rem; }
+.contador-personas { display: flex; align-items: center; justify-content: space-between; background: #fff; border-radius: 10px; padding: .3rem; }
+.contador-personas button { width: 40px; height: 40px; border-radius: 8px; border: 0; background: var(--rosa-claro); color: var(--vino); font-size: 1.3rem; }
+.contador-personas output { font-family: var(--serif); font-size: 1.6rem; font-weight: 700; color: var(--vino); }
+
+/* Calendario */
+.calendario { background: #fff; border-radius: 16px; padding: 1rem; margin-top: 1.2rem; }
+.calendario__cabecera { display: flex; justify-content: space-between; align-items: center; margin-bottom: .6rem; }
+.calendario__cabecera p { font-family: var(--serif); font-size: 1.4rem; font-weight: 700; color: var(--vino); }
+.calendario__cabecera button { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--rosa-claro); color: var(--vino); font-size: 1.2rem; }
+.calendario__cabecera button:disabled { opacity: .3; cursor: not-allowed; }
+.calendario__semana, .calendario__dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+.calendario__semana span { font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: #A0505F; padding: .3rem 0; }
+.dia { height: 38px; border: 0; border-radius: 10px; background: transparent; color: var(--texto); font-size: .95rem; transition: background .2s; }
+.dia:hover:not(:disabled) { background: var(--rosa-claro); }
+.dia:disabled { color: #CDB8B4; text-decoration: line-through; cursor: not-allowed; }
+.dia.elegido, .dia.elegido:hover { background: var(--vino); color: var(--crema); }
+
+/* Horarios */
+.horarios { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+.horario {
+  padding: .6rem .3rem; border-radius: 12px; border: 1.5px solid var(--rosa); background: #fff;
+  color: var(--texto); display: flex; flex-direction: column; align-items: center; line-height: 1.3;
+}
+.horario b { font-size: 1.05rem; }
+.horario small { font-size: .7rem; color: #4F6B37; }
+.horario:hover:not(:disabled) { border-color: var(--vino); }
+.horario:disabled { background: #F1E4E2; border-color: transparent; cursor: not-allowed; }
+.horario:disabled small { color: #C0392B; }
+.horario.elegido, .horario.elegido:hover { background: var(--vino); border-color: var(--vino); color: var(--crema); }
+.horario.elegido small { color: var(--rosa); }
+
+.reserva__pie { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1.5rem; }
+.reserva__total { font-size: 1rem; }
+.reserva__total b { font-family: var(--serif); font-size: 1.8rem; color: var(--vino); }
+
+.resumen { list-style: none; background: #fff; border-radius: 14px; padding: 1rem 1.2rem; margin-top: 1.2rem; }
+.resumen li { display: flex; justify-content: space-between; gap: 1rem; padding: .35rem 0; border-bottom: 1px dashed var(--rosa); font-size: .95rem; }
+.resumen li span:last-child { white-space: nowrap; text-align: right; }
+.resumen li:last-child { border: 0; font-weight: 600; color: var(--vino); font-size: 1.1rem; }
+
+/* Ticket: bordes "troquelados" con un degradado */
+.ticket { text-align: center; background: var(--rosa-claro); border-radius: 16px; padding: 1.5rem; margin-bottom: 1.2rem; }
+.ticket__ok { font-family: var(--serif); font-size: 1.8rem; font-weight: 700; color: var(--vino); }
+.ticket__codigo { display: inline-block; margin: .5rem 0; padding: .4rem 1rem; border: 2px dashed var(--vino); border-radius: 8px; font-size: 1.3rem; font-weight: 600; letter-spacing: .2em; color: var(--vino); }
+.ticket .resumen { text-align: left; }
+.ticket__nota { font-size: .85rem; margin-top: 1rem; }
+
+/* ---------- 12. ANIMACIONES ---------- */
+/* Aparecer al hacer scroll (JS agrega .visible). Solo si JS funciona (.js) */
+.js .aparecer { opacity: 0; transform: translateY(30px); transition: opacity .8s, transform .8s; }
+.js .aparecer.visible { opacity: 1; transform: none; }
+
+@keyframes aparecer-pop {
+  from { opacity: 0; transform: scale(.95) translateY(10px); }
+}
+
+/* === Animación de la portada: LOOP INFINITO de 6 segundos ===
+   Todas las piezas duran 6 s y se repiten para siempre (infinite).
+   Cada una "actúa" en un tramo distinto del ciclo (los %):
+   0-15%   la botella está llena, esperando
+   15-30%  se levanta y se inclina sobre la copa
+   30-55%  sirve: cae el chorro y la copa se llena
+   55-68%  vuelve a su lugar
+   68-86%  cae vino desde arriba y la botella se rellena
+   82-100% la copa se vacía (¡alguien se la tomó!) y vuelve a empezar
+   El final (100%) es igual al principio (0%): por eso el loop no "salta". */
+.chorro { stroke-dasharray: 1; stroke-dashoffset: 1; }   /* línea "escondida" */
+
+/* La botella se mueve alrededor de su centro (210px 355px del dibujo).
+   translate = la mueve, rotate = la inclina. */
+.botella {
+  transform-box: view-box;
+  transform-origin: 210px 355px;
+  animation: servir 6s ease-in-out infinite;
+}
+@keyframes servir {
+  0%, 15%   { transform: translate(0, 0) rotate(0); }             /* apoyada en la mesa */
+  22%       { transform: translate(20px, -130px) rotate(35deg); } /* se levanta */
+  30%, 52%  { transform: translate(41px, -88px) rotate(110deg); } /* sirve sobre la copa */
+  60%       { transform: translate(20px, -130px) rotate(30deg); } /* se levanta otra vez */
+  68%, 100% { transform: translate(0, 0) rotate(0); }             /* vuelve a su lugar */
+}
+
+/* chorro desde el pico de la botella hasta la copa */
+.chorro--copa { animation: chorro-copa 6s ease-in-out infinite; }
+@keyframes chorro-copa {
+  0%, 31%   { stroke-dashoffset: 1; }    /* no se ve */
+  36%, 48%  { stroke-dashoffset: 0; }    /* cae a la copa */
+  54%, 100% { stroke-dashoffset: -1; }   /* se corta y desaparece */
+}
+
+/* el vino de la copa sube y después baja */
+.copa__vino { animation: llenar-copa 6s ease-in-out infinite; }
+@keyframes llenar-copa {
+  0%, 33%   { transform: translateY(70px); }  /* copa vacía (el vino está escondido abajo) */
+  54%, 82%  { transform: translateY(0); }     /* copa servida */
+  96%, 100% { transform: translateY(70px); }  /* se vacía */
+}
+
+/* el vino de la botella baja al servir y sube al rellenarse.
+   transform-origin: bottom = se achica y crece desde abajo */
+.botella__vino {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: nivel-botella 6s ease-in-out infinite;
+}
+@keyframes nivel-botella {
+  0%, 56%   { transform: scaleY(1); }    /* llena (mientras sirve, el vino llega al pico) */
+  66%, 72%  { transform: scaleY(.6); }   /* bajó: sirvió una copa */
+  86%, 100% { transform: scaleY(1); }    /* se rellenó */
+}
+
+/* chorro que cae desde arriba para rellenar la botella */
+.chorro--arriba { animation: chorro-arriba 6s ease-in-out infinite; }
+@keyframes chorro-arriba {
+  0%, 68%   { stroke-dashoffset: 1; }
+  73%, 84%  { stroke-dashoffset: 0; }
+  90%, 100% { stroke-dashoffset: -1; }
+}
+
+/* la superficie del vino en la copa se mueve de lado a lado, como una ola */
+.copa__ola { animation: ola 2.4s ease-in-out infinite alternate; }
+@keyframes ola {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50px); }
+}
+
+.mancha { transform-box: fill-box; transform-origin: center; animation: flotar 8s ease-in-out infinite alternate; }
+@keyframes flotar {
+  to { transform: scale(1.05) rotate(4deg); }
+}
+
+/* ---------- 13. RESPONSIVE ---------- */
+@media (max-width: 900px) {
+  .portada__grilla, .dos-columnas { grid-template-columns: 1fr; }
+  .portada { text-align: center; }
+  .portada__bajada { margin-inline: auto; }
+  .portada .botones { justify-content: center; }
+  .escena { max-width: 380px; margin: 0 auto; }
+  /* en tablet y celular el dibujo va ARRIBA del texto (order: -1 lo pone primero) */
+  .portada { min-height: auto; padding-top: 90px; }
+  .portada__dibujo { order: -1; }
+  .experiencias { grid-template-columns: 1fr; }
+  .carta { grid-template-columns: 1fr; }
+  .vinos { grid-template-columns: 1fr; }
+  .vinos__vertical { display: none; }
+}
+
+@media (max-width: 768px) {
+  .menu-btn { display: block; }
+
+  /* Botón "Reservar" fijo: siempre a mano mientras se hace scroll */
+  .reservar-fijo {
+    display: block;
+    position: fixed; left: 1rem; right: 1rem; bottom: 1rem;
+    z-index: 15;                                  /* arriba del contenido, debajo del header (20) */
+    box-shadow: 0 10px 30px rgba(60, 10, 20, .35);
+  }
+  .footer { padding-bottom: 6rem; }               /* que el botón no tape el texto del footer */
+
+  /* El menú se transforma en un panel que baja */
+  .nav {
+    position: absolute; top: 72px; left: 0; right: 0;
+    flex-direction: column; gap: 0;
+    background: var(--crema); border-bottom: 1px solid var(--rosa);
+    max-height: 0; overflow: hidden;            /* cerrado: altura 0 */
+    transition: max-height .4s ease;
+  }
+  .nav.abierto { max-height: 420px; }           /* abierto */
+  .nav a { width: 100%; text-align: center; padding: 1rem; border-top: 1px solid var(--rosa-claro); }
+  .nav .btn { margin: 1rem 0 1.4rem; }
+
+  /* las 3 rayitas se convierten en una X */
+  .menu-btn.abierto span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+  .menu-btn.abierto span:nth-child(2) { opacity: 0; }
+  .menu-btn.abierto span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+  .seccion { padding: 4rem 0; }
+  .escena { max-width: 290px; }
+  .portada h1 { font-size: 3.6rem; margin-bottom: 1rem; }
+  .portada__bajada { font-size: 1rem; margin-bottom: 1.5rem; }
+  .portada .btn { padding: .85rem 1.3rem; }
+  .modal { padding: 1.8rem 1.3rem; }
+  .fila-campos { grid-template-columns: 1fr; }
+  .horarios { grid-template-columns: repeat(2, 1fr); }
+  .reserva__pie { flex-direction: column; align-items: stretch; text-align: center; }
+  .quiz { padding: 1.8rem 1.2rem; }
+  .resumen { padding: .8rem; }
+  .resumen li { font-size: .85rem; }
+  .ticket { padding: 1rem; }
+}
+
+/* reducimos animaciones secundarias; la portada sigue (decisión de diseño) */
+@media (prefers-reduced-motion: reduce) {
+  .mancha, .modal[open] { animation: none !important; }
+  .js .aparecer { transition: none !important; }
+  .js .aparecer { opacity: 1; transform: none; }
+}

@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- =====================================================
+       METADATOS Y SEO
+       ===================================================== -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alma Andina | Bodega y degustaciones en Valle de Uco, Mendoza</title>
+  <meta name="description" content="Bodega de altura en el Valle de Uco, Mendoza. Conocé nuestros vinos y reservá online tu degustación, experiencia premium o almuerzo maridaje.">
+  <link rel="canonical" href="https://almaandina.com.ar/">
+  <meta name="theme-color" content="#7A0818">
+
+  <!-- Open Graph: vista previa al compartir el link -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Alma Andina · Bodega de altura en Valle de Uco">
+  <meta property="og:description" content="Reservá tu degustación online.">
+  <meta property="og:url" content="https://almaandina.com.ar/">
+
+  <!-- Tipografías: Cormorant Garamond (títulos) + Jost (textos) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Jost:wght@400;500;600&display=swap">
+
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+
+  <!-- Datos estructurados: Google entiende que es una bodega, dónde está y sus horarios -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Winery",
+    "name": "Alma Andina",
+    "url": "https://almaandina.com.ar/",
+    "telephone": "+54 261 555-0100",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Ruta 89 km 12",
+      "addressLocality": "Tupungato",
+      "addressRegion": "Mendoza",
+      "addressCountry": "AR"
+    },
+    "openingHours": "Tu-Su 10:00-18:00"
+  }
+  </script>
+</head>
+
+<body>
+
+  <!-- =====================================================
+       ILUSTRACIONES REUTILIZABLES (SVG "sprite")
+       Se dibujan una vez acá y se usan muchas veces con <use>.
+       ===================================================== -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="copa" viewBox="0 0 120 150">
+      <!-- el color del vino lo define la variable CSS --liquido de cada tarjeta -->
+      <path d="M34 42h52c-2 24-10 40-26 43-16-3-24-19-26-43z" fill="var(--liquido)"/>
+      <path d="M30 10h60c5 40 0 70-30 75-30-5-35-35-30-75z" fill="none" stroke="currentColor" stroke-width="5"/>
+      <path d="M60 85v55M38 140h44" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+    </symbol>
+  </svg>
+
+  <!-- =====================================================
+       0. VERIFICACIÓN DE EDAD (pop-up)
+       <dialog> es una etiqueta nativa para ventanas modales
+       ===================================================== -->
+  <dialog class="modal modal--edad" id="modalEdad" aria-labelledby="edadTitulo">
+    <svg class="modal__icono" aria-hidden="true"><use href="#copa"/></svg>
+    <p class="etiqueta">Bienvenido a Alma Andina</p>
+    <h2 id="edadTitulo">¿Sos mayor de 18 años?</h2>
+    <p id="edadTexto">Para ingresar tenés que tener la edad legal para consumir alcohol.</p>
+    <div class="botones" id="edadBotones">
+      <button class="btn" id="edadSi">Sí, soy mayor</button>
+      <button class="btn btn--borde" id="edadNo">No</button>
+    </div>
+  </dialog>
+
+  <!-- =====================================================
+       HEADER Y MENÚ
+       ===================================================== -->
+  <header class="header">
+    <div class="contenedor header__fila">
+      <a href="#inicio" class="logo">
+        <svg aria-hidden="true"><use href="#copa"/></svg>
+        Alma Andina
+      </a>
+
+      <button class="menu-btn" id="menuBtn" aria-label="Abrir menú" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav" id="nav" aria-label="Menú principal">
+        <a href="#nosotros">Nosotros</a>
+        <a href="#vinos">Vinos</a>
+        <a href="#experiencias">Experiencias</a>
+        <a href="#quiz">Quiz</a>
+        <a href="#contacto">Contacto</a>
+        <!-- la clase "abrir-reserva" hace que cualquier botón abra la agenda -->
+        <button class="btn btn--chico abrir-reserva">Reservar</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- =====================================================
+         1. PORTADA CON ANIMACIÓN
+         ===================================================== -->
+    <section class="portada" id="inicio">
+      <div class="contenedor portada__grilla">
+        <div class="portada__texto">
+          <p class="etiqueta">Bodega de altura · Valle de Uco</p>
+          <h1>Alma <em>Andina</em></h1>
+          <p class="portada__bajada">Vinos que nacen a 1.200 metros, al pie de la cordillera. Vení a probarlos donde se hacen.</p>
+          <div class="botones">
+            <button class="btn abrir-reserva">Reservar degustación</button>
+            <a href="#vinos" class="btn btn--borde">Ver vinos</a>
+          </div>
+        </div>
+
+        <div class="portada__dibujo">
+        <!-- Escena animada: el vino cae, llena la botella y se sirve en la copa.
+             Cada pieza tiene una clase que el CSS anima en secuencia. -->
+        <svg class="escena" id="escena" viewBox="0 0 560 620" role="img" aria-label="Ilustración: una botella de vino se llena y sirve una copa">
+          <defs>
+            <!-- clipPath = "molde": lo que está adentro solo se ve dentro de esta forma -->
+            <clipPath id="moldeBotella">
+              <path transform="translate(118 170) scale(.925)" d="M85 0h30v70c0 25 65 35 65 75v255H20V145c0-40 65-50 65-75z"/>
+            </clipPath>
+            <clipPath id="moldeCopa">
+              <path d="M400 380H500C506 440 495 478 450 485C405 478 394 440 400 380Z"/>
+            </clipPath>
+          </defs>
+
+          <!-- mancha rosa de fondo -->
+          <path class="mancha" d="M290 60c120 0 230 70 240 200s-60 320-210 330S40 480 30 340 170 60 290 60z"/>
+
+          <!-- chorro que cae desde arriba hacia la botella -->
+          <line class="chorro chorro--arriba" x1="210" y1="-10" x2="210" y2="176" pathLength="1"/>
+
+          <!-- botella: grupo que después se inclina -->
+          <g class="botella">
+            <path class="botella__vidrio" transform="translate(118 170) scale(.925)" d="M85 0h30v70c0 25 65 35 65 75v255H20V145c0-40 65-50 65-75z"/>
+            <g clip-path="url(#moldeBotella)">
+              <rect class="botella__vino" x="120" y="190" width="180" height="352"/>
+            </g>
+            <path class="botella__borde" transform="translate(118 170) scale(.925)" d="M85 0h30v70c0 25 65 35 65 75v255H20V145c0-40 65-50 65-75z"/>
+            <rect class="botella__etiqueta" x="155" y="380" width="110" height="100" rx="3"/>
+            <text class="botella__texto" x="210" y="425" text-anchor="middle">Alma</text>
+            <text class="botella__cepa" x="210" y="452" text-anchor="middle">MALBEC</text>
+          </g>
+
+          <!-- chorro que sale de la botella hacia la copa -->
+          <path class="chorro chorro--copa" d="M425 334C431 365 442 395 446 450" pathLength="1"/>
+
+          <!-- copa -->
+          <g class="copa">
+            <g clip-path="url(#moldeCopa)">
+              <g class="copa__vino">
+                <path class="copa__ola" d="M350 430q25-10 50 0t50 0t50 0t50 0t50 0V500H350Z"/>
+              </g>
+            </g>
+            <path class="copa__borde" d="M400 380H500C506 440 495 478 450 485C405 478 394 440 400 380Z"/>
+            <path class="copa__borde" d="M450 485V570M412 570H488"/>
+          </g>
+        </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         2. NOSOTROS
+         ===================================================== -->
+    <section class="seccion seccion--rosa" id="nosotros">
+      <div class="contenedor dos-columnas">
+        <div class="aparecer">
+          <p class="etiqueta">Nosotros</p>
+          <h2>Una familia, <em>una montaña</em></h2>
+          <p>Desde 1998 cultivamos nuestros viñedos en Tupungato, en el corazón del Valle de Uco. El sol intenso, las noches frías y el agua de deshielo de la cordillera le dan a nuestros vinos su carácter.</p>
+          <p>Trabajamos en forma orgánica y en pequeños lotes, para que cada botella cuente de dónde viene.</p>
+          <p class="ubicacion">📍 Ruta 89 km 12, Tupungato, Mendoza</p>
+        </div>
+
+        <!-- Datos con contador animado: data-numero es el valor final -->
+        <ul class="datos aparecer">
+          <li><b class="contador" data-numero="1200">0</b><span>metros de altura</span></li>
+          <li><b class="contador" data-numero="1998">0</b><span>año de fundación</span></li>
+          <li><b class="contador" data-numero="40">0</b><span>hectáreas de viñedo</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         3. NUESTROS VINOS (con filtro)
+         ===================================================== -->
+    <section class="seccion" id="vinos">
+      <div class="contenedor vinos">
+        <!-- palabra vertical gigante, como en el menú de referencia -->
+        <p class="vinos__vertical" aria-hidden="true">VINOS</p>
+
+        <div>
+          <p class="etiqueta">Nuestra carta</p>
+          <h2>Nuestros <em>vinos</em></h2>
+
+          <div class="filtros" role="group" aria-label="Filtrar vinos">
+            <button class="filtro activo" data-filtro="todos">Todos</button>
+            <button class="filtro" data-filtro="tinto">Tinto</button>
+            <button class="filtro" data-filtro="rosado">Rosado</button>
+            <button class="filtro" data-filtro="blanco">Blanco</button>
+            <button class="filtro" data-filtro="espumante">Espumante</button>
+          </div>
+
+          <!-- data-tipo = categoría que usa el filtro de JS -->
+          <div class="carta">
+            <article class="vino aparecer" data-tipo="tinto" style="--liquido:#7A0818">
+              <svg aria-hidden="true"><use href="#copa"/></svg>
+              <div>
+                <h3>Malbec Reserva <span>$18.000</span></h3>
+                <p class="vino__cepa">Tinto · 12 meses en roble</p>
+                <p>Ciruela, violeta y un final especiado. Ideal con carnes asadas.</p>
+              </div>
+            </article>
+            <article class="vino aparecer" data-tipo="tinto" style="--liquido:#5C1A2B">
+              <svg aria-hidden="true"><use href="#copa"/></svg>
+              <div>
+                <h3>Cabernet Franc <span>$16.500</span></h3>
+                <p class="vino__cepa">Tinto · altura 1.300 m</p>
+                <p>Pimiento rojo, frutos negros y taninos firmes.</p>
+              </div>
+            </article>
+            <article class="vino aparecer" data-tipo="rosado" style="--liquido:#E8A7AF">
+              <svg aria-hidden="true"><use href="#copa"/></svg>
+              <div>
+                <h3>Malbec Rosé <span>$11.000</span></h3>
+                <p class="vino__cepa">Rosado · joven</p>
+                <p>Frutilla, pomelo rosado y mucha frescura. Para la tarde.</p>
+              </div>
+            </article>
+            <article class="vino aparecer" data-tipo="blanco" style="--liquido:#EAD9A0">
+              <svg aria-hidden="true"><use href="#copa"/></svg>
+              <div>
+                <h3>Torrontés <span>$10.500</span></h3>
+                <p class="vino__cepa">Blanco · aromático</p>
+                <p>Flores blancas y durazno. Va perfecto con comida picante.</p>
+              </div>
+            </article>
+            <article class="vino aparecer" data-tipo="blanco" style="--liquido:#E2C878">
+              <svg aria-hidden="true"><use href="#copa"/></svg>
+              <div>
+                <h3>Chardonnay <span>$13.000</span></h3>
+                <p class="vino__cepa">Blanco · con barrica</p>
+                <p>Manteca, vainilla y frutas tropicales.</p>
+              </div>
+            </article>
+            <article class="vino aparecer" data-tipo="espumante" style="--liquido:#F0E2B0">
+              <svg aria-hidden="true"><use href="#copa"/></svg>
+              <div>
+                <h3>Extra Brut <span>$15.000</span></h3>
+                <p class="vino__cepa">Espumante · método tradicional</p>
+                <p>Burbuja fina, manzana verde y pan tostado.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         4. EXPERIENCIAS
+         ===================================================== -->
+    <section class="seccion seccion--vino" id="experiencias">
+      <div class="contenedor">
+        <p class="etiqueta">Visitanos</p>
+        <h2>Elegí tu <em>experiencia</em></h2>
+
+        <div class="experiencias">
+          <!-- data-experiencia: el pop-up de reserva se abre con esta opción elegida -->
+          <article class="experiencia aparecer">
+            <p class="experiencia__duracion">1 hora</p>
+            <h3>Degustación clásica</h3>
+            <p>Recorrido por la bodega y 3 vinos de nuestra línea joven.</p>
+            <p class="experiencia__precio">$25.000 <small>por persona</small></p>
+            <button class="btn btn--crema abrir-reserva" data-experiencia="clasica">Reservar</button>
+          </article>
+          <article class="experiencia experiencia--destacada aparecer">
+            <p class="experiencia__duracion">1 h 30 min · la más elegida</p>
+            <h3>Degustación premium</h3>
+            <p>5 vinos de reserva directo de barrica, con quesos y panes de la zona.</p>
+            <p class="experiencia__precio">$45.000 <small>por persona</small></p>
+            <button class="btn btn--crema abrir-reserva" data-experiencia="premium">Reservar</button>
+          </article>
+          <article class="experiencia aparecer">
+            <p class="experiencia__duracion">3 horas</p>
+            <h3>Almuerzo maridaje</h3>
+            <p>Menú de 4 pasos con vista a la cordillera, cada uno con su vino.</p>
+            <p class="experiencia__precio">$70.000 <small>por persona</small></p>
+            <button class="btn btn--crema abrir-reserva" data-experiencia="almuerzo">Reservar</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         5. QUIZ: ¿QUÉ VINO VA CON VOS?
+         El contenido de las preguntas lo arma JS.
+         ===================================================== -->
+    <section class="seccion seccion--rosa" id="quiz">
+      <div class="contenedor quiz-contenedor">
+        <p class="etiqueta">Quiz</p>
+        <h2>¿Qué vino <em>va con vos?</em></h2>
+
+        <div class="quiz aparecer" id="quiz-caja">
+          <p class="quiz__progreso" id="quizProgreso"></p>
+          <h3 class="quiz__pregunta" id="quizPregunta"></h3>
+          <div class="quiz__opciones" id="quizOpciones"></div>
+        </div>
+
+        <!-- Resultado: oculto hasta terminar el quiz -->
+        <div class="quiz quiz--resultado" id="quizResultado" hidden>
+          <svg class="quiz__copa" id="quizCopa" aria-hidden="true"><use href="#copa"/></svg>
+          <p class="etiqueta">Tu vino es</p>
+          <h3 id="quizVino"></h3>
+          <p id="quizDescripcion"></p>
+          <button class="btn" id="quizReiniciar">Volver a jugar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         6. CONTACTO
+         ===================================================== -->
+    <section class="seccion" id="contacto">
+      <div class="contenedor dos-columnas">
+        <div class="aparecer">
+          <p class="etiqueta">Contacto</p>
+          <h2>Visitanos en <em>Tupungato</em></h2>
+          <ul class="info">
+            <li><b>Dirección</b>Ruta 89 km 12, Tupungato, Mendoza</li>
+            <li><b>Horarios</b>Martes a domingo, de 10 a 18 h · Lunes cerrado</li>
+            <li><b>Teléfono</b>+54 261 555-0100</li>
+          </ul>
+        </div>
+
+        <!-- novalidate: validamos con JavaScript en lugar del navegador.
+             "required" igual marca los campos obligatorios (semántica y lectores de pantalla). -->
+        <form class="formulario tarjeta aparecer" id="formContacto" novalidate>
+          <h3>Escribinos</h3>
+          <label for="cNombre">Nombre</label>
+          <input type="text" id="cNombre" maxlength="50" required>
+          <p class="error" id="cNombreError"></p>
+
+          <label for="cEmail">Email</label>
+          <input type="email" id="cEmail" maxlength="100" required>
+          <p class="error" id="cEmailError"></p>
+
+          <label for="cMensaje">Mensaje</label>
+          <textarea id="cMensaje" rows="4" maxlength="800" required></textarea>
+          <p class="error" id="cMensajeError"></p>
+
+          <!-- Campo trampa (honeypot): las personas no lo ven, pero los bots de spam
+               completan todos los campos. Si viene lleno, Formspree descarta el mensaje. -->
+          <input type="text" id="cTrampa" tabindex="-1" autocomplete="off" hidden>
+
+          <button type="submit" class="btn">Enviar consulta</button>
+          <p class="exito" id="cExito" role="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="contenedor">
+      <p class="logo logo--footer"><svg aria-hidden="true"><use href="#copa"/></svg>Alma Andina</p>
+      <p>Beber con moderación. Prohibida su venta a menores de 18 años.</p>
+      <p class="footer__chico">© <span id="anio"></span> Alma Andina · Bodega ficticia creada para un proyecto académico.</p>
+    </div>
+  </footer>
+
+  <!-- Botón "Reservar" fijo abajo: solo se ve en celular (lo muestra el CSS).
+       Tiene la clase "abrir-reserva", así que JS ya lo conecta con la agenda. -->
+  <button class="btn reservar-fijo abrir-reserva">Reservar degustación</button>
+
+  <!-- =====================================================
+       POP-UP DE RESERVA (3 pasos)
+       ===================================================== -->
+  <dialog class="modal modal--reserva" id="modalReserva" aria-labelledby="reservaTitulo">
+    <button class="modal__cerrar" id="reservaCerrar" aria-label="Cerrar">✕</button>
+    <p class="etiqueta" id="reservaPaso">Paso 1 de 3</p>
+    <h2 id="reservaTitulo">Reservá tu <em>visita</em></h2>
+    <!-- Barra de progreso: 3 segmentos que el CSS pinta según el paso -->
+    <div class="progreso" aria-hidden="true"><span></span><span></span><span></span></div>
+
+    <!-- PASO 1: experiencia, personas, día y horario -->
+    <div class="paso" id="paso1">
+      <div class="fila-campos">
+        <div>
+          <label for="rExperiencia">Experiencia</label>
+          <select id="rExperiencia">
+            <option value="clasica">Degustación clásica · $25.000</option>
+            <option value="premium">Degustación premium · $45.000</option>
+            <option value="almuerzo">Almuerzo maridaje · $70.000</option>
+          </select>
+        </div>
+        <div>
+          <label>Personas</label>
+          <div class="contador-personas">
+            <button type="button" id="menosPersonas" aria-label="Restar una persona">−</button>
+            <output id="rPersonas">2</output>
+            <button type="button" id="masPersonas" aria-label="Sumar una persona">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calendario: los días los genera JS -->
+      <div class="calendario">
+        <div class="calendario__cabecera">
+          <button type="button" id="mesAnterior" aria-label="Mes anterior">‹</button>
+          <p id="mesTitulo"></p>
+          <button type="button" id="mesSiguiente" aria-label="Mes siguiente">›</button>
+        </div>
+        <div class="calendario__semana">
+          <span>Lu</span><span>Ma</span><span>Mi</span><span>Ju</span><span>Vi</span><span>Sa</span><span>Do</span>
+        </div>
+        <div class="calendario__dias" id="dias"></div>
+      </div>
+
+      <p class="label" id="horariosTitulo">Elegí un día para ver los horarios</p>
+      <div class="horarios" id="horarios"></div>
+
+      <div class="reserva__pie">
+        <p class="reserva__total">Total: <b id="totalPaso1">$0</b></p>
+        <button class="btn" id="irPaso2" disabled>Siguiente →</button>
+      </div>
+    </div>
+
+    <!-- PASO 2: datos personales -->
+    <div class="paso" id="paso2" hidden>
+      <form id="formReserva" novalidate>
+        <label for="rNombre">Nombre y apellido</label>
+        <input type="text" id="rNombre" maxlength="60" autocomplete="name" required>
+        <p class="error" id="rNombreError"></p>
+
+        <label for="rEmail">Email</label>
+        <input type="email" id="rEmail" maxlength="100" autocomplete="email" required>
+        <p class="error" id="rEmailError"></p>
+
+        <label for="rTelefono">Teléfono</label>
+        <input type="tel" id="rTelefono" maxlength="20" autocomplete="tel" placeholder="261 555 0100" required>
+        <p class="error" id="rTelefonoError"></p>
+
+        <label class="check"><input type="checkbox" id="rTraslado"> Traslado ida y vuelta desde Mendoza (+$15.000 por persona)</label>
+
+        <ul class="resumen" id="resumen"></ul>
+
+        <div class="reserva__pie">
+          <button type="button" class="btn btn--borde" id="volverPaso1">← Volver</button>
+          <button type="submit" class="btn">Confirmar reserva</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- PASO 3: ticket de confirmación -->
+    <div class="paso" id="paso3" hidden>
+      <div class="ticket">
+        <p class="ticket__ok">✓ ¡Reserva confirmada!</p>
+        <p class="ticket__codigo" id="ticketCodigo"></p>
+        <ul class="resumen" id="ticketDetalle"></ul>
+        <p class="ticket__nota">Presentá este código al llegar a la bodega.</p>
+      </div>
+      <button class="btn btn--ancho" id="reservaListo">Listo</button>
+    </div>
+  </dialog>
+
+</body>
+</html>
